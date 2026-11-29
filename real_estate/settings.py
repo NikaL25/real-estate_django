@@ -14,12 +14,20 @@ import os
 from pathlib import Path
 
 try:
+    from dotenv import load_dotenv
+except ImportError:
+    load_dotenv = None
+
+try:
     import dj_database_url
 except ImportError:
     dj_database_url = None
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+if load_dotenv:
+    load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -102,10 +110,10 @@ DATABASES = {
     }
 }
 
-if dj_database_url and os.environ.get('DATABASE_URL'):
+if dj_database_url and os.environ.get('DATABASE_URL') and not os.environ.get('USE_SQLITE'):
     DATABASES['default'] = dj_database_url.config(
         conn_max_age=600,
-        ssl_require=not DEBUG
+        ssl_require=True
     )
 
 
