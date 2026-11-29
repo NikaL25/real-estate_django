@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed! — LuxeEstate{% endblock %}
+
+{% block content %}
+
+<div class="max-w-3xl mx-auto py-6">
+
+    <!-- CELEBRATION CARD -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xl overflow-hidden relative">
+
+        <!-- Top decorative banner -->
+        <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 p-8 sm:p-10 text-white text-center relative overflow-hidden">
+            <div class="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center mx-auto mb-5 shadow-lg animate-bounce">
+                <svg class="w-11 h-11 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white/20 text-white backdrop-blur-sm mb-3">
+                Reservation Reference • {{ booking.reference_code }}
+            </span>
+
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">
+                Thank You for Choosing Us!
+            </h1>
+            <p class="text-emerald-50 text-sm sm:text-base max-w-xl mx-auto">
+                Your reservation for <span class="font-bold underline decoration-white/60">{{ listing.title }}</span> has been confirmed and added to your personal profile.
+            </p>
+        </div>
+
+        <!-- Voucher Body -->
+        <div class="p-6 sm:p-10 space-y-8">
+
+            <!-- Property Summary Row -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <div class="flex items-center gap-4">
+                    {% if listing.image %}
+                    <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="w-20 h-20 rounded-2xl object-cover shrink-0 shadow-sm">
+                    {% else %}
+                    <div class="w-20 h-20 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs shrink-0">
+                        LuxeEstate
+                    </div>
+                    {% endif %}
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Reserved Property</span>
+                        <h2 class="text-xl font-extrabold text-slate-900">{{ listing.title }}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ listing.address }}</p>
+                    </div>
+                </div>
+                <div class="sm:text-right">
+                    <span class="text-xs text-slate-400 block">Listed Price</span>
+                    <span class="text-2xl font-extrabold text-indigo-600">${{ listing.price }}</span>
+                </div>
+            </div>
+
+            <!-- Booking Timeline Details -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl border border-slate-200/80 bg-white">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Check-In / Start</span>
+                    <p class="text-base font-extrabold text-slate-900">{{ booking.start_date|date:"M d, Y" }}</p>
+                </div>
+
+                <div class="p-4 rounded-2xl border border-slate-200/80 bg-white">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Check-Out / End</span>
+                    <p class="text-base font-extrabold text-slate-900">{{ booking.end_date|date:"M d, Y" }}</p>
+                </div>
+
+                <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/60">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 block mb-1">Booking Status</span>
+                    <p class="text-base font-extrabold text-emerald-700 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Confirmed ({{ booking.duration_days }} day{{ booking.duration_days|pluralize }})
+                    </p>
+                </div>
+            </div>
+
+            {% if booking.message %}
+            <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 block mb-1">Your Note to the Agent</span>
+                <p class="text-sm text-slate-700 italic">"{{ booking.message }}"</p>
+            </div>
+            {% endif %}
+
+            <!-- Auto-redirect indicator & Actions -->
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5 text-xs font-medium text-slate-500">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-ping"></span>
+                    <span>Redirecting to your Profile Dashboard in <strong id="countdown" class="text-slate-900 font-bold">8</strong> seconds...</span>
+                </div>
+
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <a href="{% url 'listing_detail' listing.id %}"
+                       class="flex-1 sm:flex-initial py-3 px-4 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm text-center hover:bg-slate-50 transition">
+                        Back to Property
+                    </a>
+                    <a href="{% url 'profile' %}"
+                       class="flex-1 sm:flex-initial py-3 px-6 rounded-xl bg-indigo-600 text-white font-bold text-sm text-center shadow-md shadow-indigo-600/20 hover:bg-indigo-700 transition flex items-center justify-center gap-2">
+                        <span>Go to My Profile</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script>
+    // Fire celebratory confetti on load
+    if (typeof confetti === "function") {
+        confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+    }
+
+    // Smooth countdown to /profile/
+    (function () {
+        let seconds = 8;
+        const counterEl = document.getElementById("countdown");
+        const timer = setInterval(function () {
+            seconds -= 1;
+            if (counterEl && seconds >= 0) {
+                counterEl.textContent = seconds;
+            }
+            if (seconds <= 0) {
+                clearInterval(timer);
+                window.location.href = "{% url 'profile' %}";
+            }
+        }, 1000);
+    })();
+</script>
+
+{% endblock %}

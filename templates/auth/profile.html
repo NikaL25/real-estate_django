@@ -1,68 +1,248 @@
 {% extends "base.html" %}
 
+{% block title %}My Profile Dashboard — LuxeEstate{% endblock %}
+
 {% block content %}
 
 <div class="max-w-6xl mx-auto space-y-10">
 
-    <h1 class="text-3xl font-bold mb-6">Your Profile</h1>
+    <!-- PROFILE HEADER & STATS -->
+    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-5">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-indigo-500 to-violet-500 text-white flex items-center justify-center text-2xl sm:text-3xl font-extrabold uppercase shadow-lg">
+                    {{ user.username|first }}
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/20">
+                            {% if user.is_staff %}Administrator{% else %}Verified Member{% endif %}
+                        </span>
+                        <span class="text-xs text-slate-400">Joined {{ user.date_joined|date:"M Y" }}</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ user.username }}</h1>
+                    <p class="text-slate-400 text-sm">{{ user.email|default:"Personal Real Estate & Booking Dashboard" }}</p>
+                </div>
+            </div>
 
-    <!-- BOOKINGS -->
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{% url 'listings' %}"
+                   class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold transition">
+                    Browse Properties
+                </a>
+                <a href="{% url 'listing_create' %}"
+                   class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md transition">
+                    + Add Listing
+                </a>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 pt-8 border-t border-white/10">
+            <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Active Bookings</p>
+                    <p class="text-2xl font-extrabold text-white">{{ bookings|length }}</p>
+                </div>
+            </div>
+
+            <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Published Reviews</p>
+                    <p class="text-2xl font-extrabold text-white">{{ reviews|length }}</p>
+                </div>
+            </div>
+
+            <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Avg Rating Given</p>
+                    <p class="text-2xl font-extrabold text-white">
+                        {% if avg_user_rating %}{{ avg_user_rating|floatformat:1 }} ★{% else %}—{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOKINGS SECTION -->
     <div>
-        <h2 class="text-2xl font-semibold mb-4">Your Bookings</h2>
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Your Property Reservations</h2>
+                <p class="text-sm text-slate-500">Manage your scheduled visits, stays, and booking vouchers.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                {{ bookings|length }} Total
+            </span>
+        </div>
+
         {% if bookings %}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {% for booking in bookings %}
-            <div class="bg-white rounded-2xl shadow-sm p-6">
-                <div class="flex gap-4 items-center mb-3">
-                    {% if booking.listing.image %}
-                    <img src="{{ booking.listing.image.url }}" class="w-16 h-16 object-cover rounded-lg">
-                    {% else %}
-                    <div class="w-16 h-16 bg-gray-100 flex items-center justify-center text-gray-400 rounded-lg">
-                        No Image
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-6 flex flex-col justify-between">
+                <div>
+                    <!-- Top Header: Reference & Status -->
+                    <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                            Ref: <strong class="text-slate-700">{{ booking.reference_code }}</strong>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Confirmed • {{ booking.duration_days }} day{{ booking.duration_days|pluralize }}
+                        </span>
+                    </div>
+
+                    <!-- Property Info -->
+                    <div class="flex gap-4 items-center mb-5">
+                        <a href="{% url 'listing_detail' booking.listing.id %}" class="shrink-0">
+                            {% if booking.listing.image %}
+                            <img src="{{ booking.listing.image.url }}" alt="{{ booking.listing.title }}" class="w-20 h-20 object-cover rounded-2xl shadow-sm">
+                            {% else %}
+                            <div class="w-20 h-20 bg-slate-100 flex items-center justify-center text-slate-400 text-xs font-medium rounded-2xl">
+                                No Image
+                            </div>
+                            {% endif %}
+                        </a>
+                        <div class="min-w-0 flex-1">
+                            <a href="{% url 'listing_detail' booking.listing.id %}" class="hover:text-indigo-600 transition">
+                                <h3 class="font-extrabold text-lg text-slate-900 truncate">{{ booking.listing.title }}</h3>
+                            </a>
+                            <p class="text-xs text-slate-500 truncate mb-1">{{ booking.listing.address }}</p>
+                            <p class="text-base font-extrabold text-indigo-600">${{ booking.listing.price }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Dates Box -->
+                    <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 mb-4 text-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Check-In</span>
+                            <span class="font-bold text-slate-800">{{ booking.start_date|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="border-l border-slate-200 pl-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Check-Out</span>
+                            <span class="font-bold text-slate-800">{{ booking.end_date|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+
+                    {% if booking.message %}
+                    <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100/80 text-xs text-slate-600 mb-4">
+                        <strong class="text-indigo-700 block mb-0.5">Note:</strong>
+                        "{{ booking.message }}"
                     </div>
                     {% endif %}
-                    <div>
-                        <p class="font-semibold text-lg">{{ booking.listing.title }}</p>
-                        <p class="text-gray-500">${{ booking.listing.price }}</p>
-                    </div>
                 </div>
-                <p class="text-gray-600 mb-1">
-                    Dates: {{ booking.start_date }} → {{ booking.end_date }}
-                </p>
-                {% if booking.message %}
-                <p class="text-gray-600 mb-1">
-                    Message: {{ booking.message }}
-                </p>
-                {% endif %}
+
+                <!-- Actions Footer -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <a href="{% url 'listing_detail' booking.listing.id %}"
+                           class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            View Property
+                        </a>
+                        <a href="{% url 'booking_success' booking.id %}"
+                           class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                            View Voucher
+                        </a>
+                    </div>
+
+                    <form method="post" action="{% url 'cancel_booking' booking.id %}" onsubmit="return confirm('Cancel this reservation?');">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+                            Cancel Booking
+                        </button>
+                    </form>
+                </div>
             </div>
             {% endfor %}
         </div>
         {% else %}
-        <p class="text-gray-500">You have no bookings yet.</p>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-10 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1">No reservations yet</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mb-5">
+                Explore our curated collection of properties and click "Book Now" on any listing to schedule your visit.
+            </p>
+            <a href="{% url 'listings' %}"
+               class="inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">
+                Explore Properties →
+            </a>
+        </div>
         {% endif %}
     </div>
 
-    <!-- REVIEWS -->
+    <!-- REVIEWS SECTION -->
     <div>
-        <h2 class="text-2xl font-semibold mb-4">Your Reviews</h2>
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Your Reviews &amp; Ratings</h2>
+                <p class="text-sm text-slate-500">Feedback you have shared across properties.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                {{ reviews|length }} Review{{ reviews|length|pluralize }}
+            </span>
+        </div>
+
         {% if reviews %}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             {% for review in reviews %}
-            <div class="bg-white rounded-2xl shadow-sm p-6">
-                <div class="flex items-center justify-between mb-2">
-                    <p class="font-semibold text-lg">{{ review.listing.title }}</p>
-                    <p class="text-yellow-500 font-bold">{{ review.rating }}⭐</p>
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div>
+                            <a href="{% url 'listing_detail' review.listing.id %}" class="font-extrabold text-lg text-slate-900 hover:text-indigo-600 transition">
+                                {{ review.listing.title }}
+                            </a>
+                            <p class="text-xs text-slate-400">Posted on {{ review.created_at|date:"M d, Y" }}</p>
+                        </div>
+                        <div class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 font-extrabold text-xs shrink-0">
+                            {{ review.rating }} / 5 ★
+                        </div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">{{ review.comment }}</p>
                 </div>
-                <p class="text-gray-600">{{ review.comment }}</p>
-                <p class="text-gray-400 text-sm mt-2">Posted on {{ review.created_at|date:"M d, Y" }}</p>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <a href="{% url 'listing_detail' review.listing.id %}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                        View Listing →
+                    </a>
+                    <form method="post" action="{% url 'delete_review' review.id %}" onsubmit="return confirm('Delete this review?');">
+                        {% csrf_token %}
+                        <button type="submit" class="text-xs font-bold text-rose-600 hover:underline">
+                            Delete Review
+                        </button>
+                    </form>
+                </div>
             </div>
             {% endfor %}
         </div>
         {% else %}
-        <p class="text-gray-500">You have not left any reviews yet.</p>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-8 text-center text-slate-500 text-sm">
+            You haven't written any property reviews yet.
+        </div>
         {% endif %}
     </div>
 
 </div>
 
 {% endblock %}
+

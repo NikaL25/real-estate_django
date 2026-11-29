@@ -1,57 +1,194 @@
 {% extends "base.html" %}
 
+{% block title %}Explore Properties — LuxeEstate{% endblock %}
+
 {% block content %}
 
-<div class="flex items-center justify-between mb-6">
-    <h1 class="text-3xl font-bold">Listings</h1>
-    <a href="/add-listing/"
-       class="inline-flex items-center px-5 py-2.5 rounded-lg
-              bg-blue-600 text-white font-medium hover:bg-blue-700 transition">
-        + New Listing
-    </a>
+<!-- HERO & SEARCH BANNER -->
+<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-8 sm:p-12 mb-10 shadow-xl">
+    <div class="relative z-10 max-w-3xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/20 mb-4">
+            ✨ Premium Real Estate Collection
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-3">
+            Find a place you'll love to call home.
+        </h1>
+        <p class="text-slate-300 text-base sm:text-lg mb-8">
+            Browse {{ total_count }} curated properties, schedule instant private viewings, and manage your reservations in one place.
+        </p>
+    </div>
+
+    <!-- FILTER BAR -->
+    <form method="get" action="{% url 'listings' %}" class="relative z-10 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-lg text-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div class="lg:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Search Property or Address</label>
+            <input type="text" name="q" value="{{ q }}" placeholder="Villa, penthouse, city, street..."
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Min Bedrooms</label>
+            <select name="bedrooms" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                <option value="">Any Bedrooms</option>
+                <option value="1" {% if selected_bedrooms == '1' %}selected{% endif %}>1+ Bedroom</option>
+                <option value="2" {% if selected_bedrooms == '2' %}selected{% endif %}>2+ Bedrooms</option>
+                <option value="3" {% if selected_bedrooms == '3' %}selected{% endif %}>3+ Bedrooms</option>
+                <option value="4" {% if selected_bedrooms == '4' %}selected{% endif %}>4+ Bedrooms</option>
+                <option value="5" {% if selected_bedrooms == '5' %}selected{% endif %}>5+ Bedrooms</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Sort By</label>
+            <select name="sort" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+            </select>
+        </div>
+
+        <div class="flex gap-2">
+            <button type="submit"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition shadow-sm">
+                Apply
+            </button>
+            {% if q or selected_bedrooms or max_price or selected_sort != 'newest' %}
+            <a href="{% url 'listings' %}"
+               class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-medium transition"
+               title="Reset Filters">
+                Reset
+            </a>
+            {% endif %}
+        </div>
+    </form>
 </div>
 
-<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    {% for listing in listings %}
-    <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition">
+<!-- HEADER BAR -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h2 class="text-2xl font-bold text-slate-900">Featured Listings</h2>
+        <p class="text-sm text-slate-500">
+            Showing {{ listings|length }} propert{{ listings|length|pluralize:"y,ies" }}
+            {% if q %} matching "{{ q }}"{% endif %}
+        </p>
+    </div>
 
-        <!-- IMAGE -->
-        {% if listing.image %}
-        <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="w-full h-48 object-cover">
-        {% else %}
-        <div class="w-full h-48 bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
-            No image available
-        </div>
-        {% endif %}
-
-        <!-- CONTENT -->
-        <div class="p-5">
-            <h3 class="text-xl font-semibold mb-2">{{ listing.title }}</h3>
-
-<!-- AVG RATING -->
-<div class="flex items-center mb-2">
-    {% if listing.avg_rating %}
-        {% for i in stars %}
-            {% if i <= listing.avg_rating %}
-                <span class="text-yellow-400">★</span>
-            {% else %}
-                <span class="text-gray-300">★</span>
-            {% endif %}
-        {% endfor %}
-        <span class="ml-2 text-gray-600">({{ listing.avg_rating|floatformat:1 }})</span>
-    {% else %}
-        <span class="text-gray-400">No ratings yet</span>
+    {% if user.is_authenticated %}
+    <a href="{% url 'listing_create' %}"
+       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm shadow-indigo-600/20 transition">
+        <span>+ Publish New Listing</span>
+    </a>
     {% endif %}
 </div>
 
+<!-- LISTINGS GRID -->
+{% if listings %}
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for listing in listings %}
+    <div class="group bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col">
 
-            <a href="/listings/{{ listing.id }}/"
-               class="text-blue-600 hover:text-blue-800 font-medium transition">
-                View details →
-            </a>
+        <!-- IMAGE -->
+        <a href="{% url 'listing_detail' listing.id %}" class="relative block h-56 overflow-hidden bg-slate-100">
+            {% if listing.image %}
+            <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            {% else %}
+            <div class="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center text-slate-400">
+                <svg class="w-10 h-10 mb-2 opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+                </svg>
+                <span class="text-xs font-medium">No photo uploaded</span>
+            </div>
+            {% endif %}
+
+            <!-- Price Badge -->
+            <div class="absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md text-white font-bold text-sm shadow">
+                ${{ listing.price }}
+            </div>
+
+            <!-- Rating Pill -->
+            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-slate-800 font-semibold text-xs flex items-center gap-1 shadow-sm">
+                {% if listing.avg_rating %}
+                    <span class="text-amber-400">★</span>
+                    <span>{{ listing.avg_rating|floatformat:1 }}</span>
+                    <span class="text-slate-400">({{ listing.review_count }})</span>
+                {% else %}
+                    <span class="text-slate-400">New</span>
+                {% endif %}
+            </div>
+        </a>
+
+        <!-- CONTENT -->
+        <div class="p-5 flex-1 flex flex-col">
+            <div class="mb-3">
+                <a href="{% url 'listing_detail' listing.id %}" class="block">
+                    <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition line-clamp-1">
+                        {{ listing.title }}
+                    </h3>
+                </a>
+                <p class="text-xs text-slate-500 flex items-center gap-1 mt-1 line-clamp-1">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    {{ listing.address }}
+                </p>
+            </div>
+
+            <!-- Property Specs -->
+            <div class="grid grid-cols-3 gap-2 py-3 px-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 mb-4">
+                <div class="flex flex-col items-center">
+                    <span class="text-slate-400">Beds</span>
+                    <span class="font-bold text-slate-800">{{ listing.num_bedrooms }}</span>
+                </div>
+                <div class="flex flex-col items-center border-x border-slate-200/80">
+                    <span class="text-slate-400">Baths</span>
+                    <span class="font-bold text-slate-800">{{ listing.num_bathrooms }}</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-slate-400">Area</span>
+                    <span class="font-bold text-slate-800">{{ listing.square_footage }} sqft</span>
+                </div>
+            </div>
+
+            <div class="mt-auto pt-2 flex items-center justify-between">
+                <div class="flex items-center text-xs">
+                    {% if listing.avg_rating %}
+                        {% for i in stars %}
+                            {% if i <= listing.avg_rating %}
+                                <span class="text-amber-400 text-sm">★</span>
+                            {% else %}
+                                <span class="text-slate-200 text-sm">★</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <span class="text-slate-400">No reviews yet</span>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'listing_detail' listing.id %}"
+                   class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                    View &amp; Book →
+                </a>
+            </div>
         </div>
     </div>
     {% endfor %}
 </div>
+{% else %}
+<div class="bg-white rounded-3xl border border-slate-200/80 p-12 text-center max-w-lg mx-auto my-8">
+    <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+    </div>
+    <h3 class="text-xl font-bold text-slate-900 mb-2">No matching properties found</h3>
+    <p class="text-sm text-slate-500 mb-6">Try clearing your search filters or publish a new property listing.</p>
+    <a href="{% url 'listings' %}" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+        Show All Listings
+    </a>
+</div>
+{% endif %}
 
 {% endblock %}
+

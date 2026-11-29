@@ -1,0 +1,26 @@
+databases:
+  - name: real-estate-db
+    plan: free
+    databaseName: real_estate
+    user: real_estate_user
+
+services:
+  - type: web
+    name: luxe-estate-django
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn real_estate.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: real-estate-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: WEB_CONCURRENCY
+        value: "4"
